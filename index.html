@@ -1,7 +1,6 @@
 <html>
 <head>
-    <title>My First Page</title>
-    <!-- Подключаем шрифт в стиле Гарри Поттера -->
+    <title Happy new year</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
     <style>
         #hello_image {
@@ -12,16 +11,13 @@
         }
         
         body {
-            /* Темно-синий фон */
             background-color: #0a1128;
             margin: 0;
         }
         
         .container {
             text-align: center;
-            /* Темно-золотой (бронзовый) цвет */
             color: #B8860B; 
-            /* Тёмная тень вместо яркого свечения */
             text-shadow: 2px 2px 4px #000000; 
             font-family: 'Cinzel Decorative', cursive;
         }
@@ -39,18 +35,14 @@
             left: 50%;
             transform: translate(-50%,-50%);
             font-family: 'Cinzel Decorative', cursive;
-            /* Увеличили шрифт с 30px до 50px */
             font-size: 50px; 
-            /* Тот же темный цвет */
             color: #B8860B;
             text-shadow: 2px 2px 4px #000000;
         }
         
         .rotate {
             animation: rotation 18s infinite linear;
-            /* Картинка большая */
             width: 80vh; 
-            /* Делает картинку круглой при вращении */
             border-radius: 50%; 
         }
         
@@ -90,7 +82,6 @@
 
     <script>
         document.getElementById("hello_image").addEventListener("click", function() {
-            /* Добавили восклицательный знак в конце */
             document.getElementById("demo").innerHTML = "Happy New Year!";
         });
     </script>
