@@ -1,89 +1,310 @@
-<html>
+<!DOCTYPE html>
+<html lang="ru">
 <head>
-    <title>Happy New Year!</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
-    <style>
-        #hello_image {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%,-50%);
-        }
-        
-        body {
-            background-color: #0a1128;
-            margin: 0;
-        }
-        
-        .container {
-            text-align: center;
-            color: #B8860B; 
-            text-shadow: 2px 2px 4px #000000; 
-            font-family: 'Cinzel Decorative', cursive;
-        }
-        
-        .centered {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%,-50%);
-        }
-        
-        #demo {
-            position: absolute;
-            top: 10%;
-            left: 50%;
-            transform: translate(-50%,-50%);
-            font-family: 'Cinzel Decorative', cursive;
-            font-size: 50px; 
-            color: #B8860B;
-            text-shadow: 2px 2px 4px #000000;
-        }
-        
-        .rotate {
-            animation: rotation 18s infinite linear;
-            width: 80vh; 
-            border-radius: 50%; 
-        }
-        
-        @keyframes rotation {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(359deg); }
-        }
-    </style>
-    
-    <script>
-        var flag=false;
-        function playAudio(url) {
-            if (!flag) {
-                var audio = new Audio(url);
-                audio.loop=true;
-                audio.play();
-                flag=true; 
-            }
-        }
-    </script>
+<meta charset="UTF-8">
+<title>Новый год в Большом зале Хогвартса</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #070d1f url('images/bg.jpg') center/cover no-repeat;
+    font-family: Georgia, "Times New Roman", serif;
+    user-select: none;
+  }
+
+  /* Надпись над залом по клику на Рона */
+  #ny-banner {
+    position: absolute;
+    top: 6%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-12px);
+    z-index: 6;
+    padding: 10px 30px;
+    font-size: clamp(32px, 5.5vw, 64px);
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #fff6c4;
+    text-shadow:
+      0 0 18px rgba(255, 215, 90, 0.95),
+      0 0 36px rgba(120, 45, 10, 0.9),
+      0 4px 14px rgba(0, 0, 0, 0.95);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    white-space: nowrap;
+  }
+
+  #ny-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Слой с парящими свечами */
+  #candles-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  #candles-layer.show {
+    opacity: 1;
+  }
+
+  .floating-candle {
+    position: absolute;
+    width: 9px;
+    height: 34px;
+    background: linear-gradient(180deg, #fff8e7 0%, #e6d5b8 100%);
+    border-radius: 3px;
+    box-shadow: 0 0 10px rgba(255, 232, 175, 0.75);
+    animation: floatCandle ease-in-out infinite alternate;
+  }
+
+  .floating-candle::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 2px;
+    width: 5px;
+    height: 11px;
+    background: radial-gradient(circle at bottom, #fff9c4 0%, #ffca28 55%, #ff8f00 100%);
+    border-radius: 50% 50% 25% 25%;
+    box-shadow: 0 0 10px #ffb300, 0 0 22px rgba(255, 230, 120, 0.95);
+    animation: flicker 0.35s ease-in-out infinite alternate;
+  }
+
+  @keyframes floatCandle {
+    from { transform: translateY(0px); }
+    to   { transform: translateY(-20px); }
+  }
+
+  @keyframes flicker {
+    from { transform: scale(1) rotate(-2deg); opacity: 0.92; }
+    to   { transform: scale(1.14) rotate(2deg); opacity: 1; }
+  }
+
+  /* Трио персонажей на переднем плане у пола */
+  .trio {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 7;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(8px, 2.2vw, 36px);
+    padding-bottom: 2px;
+  }
+
+  .char-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+
+  .char-btn:hover {
+    transform: translateY(-10px) scale(1.03);
+    filter: drop-shadow(0 0 20px rgba(255, 230, 140, 0.9));
+  }
+
+  .char-btn img {
+    height: clamp(290px, 52vh, 560px);
+    width: auto;
+    display: block;
+    filter:
+      drop-shadow(0 0 2px rgba(10, 15, 30, 0.95))
+      drop-shadow(0 12px 22px rgba(0, 0, 0, 0.8));
+  }
+
+  /* Сова */
+  #owl-btn {
+    position: fixed;
+    top: 22%;
+    left: -180px;
+    z-index: 8;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+    transition: transform 0.2s ease-out; /* Плавный разворот */
+  }
+
+  #owl-btn.active {
+    display: block;
+  }
+
+  #owl-btn img {
+    width: 145px;
+    height: auto;
+    display: block;
+  }
+
+  /* Карточка предсказания */
+  #prophecy-box {
+    position: fixed;
+    top: 22%;
+    right: 28px;
+    z-index: 9;
+    width: min(340px, 88vw);
+    padding: 18px 22px;
+    background: rgba(250, 240, 215, 0.97);
+    color: #3b2314;
+    border: 2px solid #8c6239;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    font-size: 18px;
+    line-height: 1.45;
+    display: none;
+  }
+
+  #prophecy-box.open {
+    display: block;
+  }
+</style>
 </head>
-
 <body>
-    <div class="container">
-        <div id="hello_image">
-            <img src="images/world.png" class="rotate">
-        </div>
-        
-        <div id="hello_world">
-            <div class="centered">
-                <h1 onclick="playAudio('images/song.mp3')">Hello, World!</h1>
-            </div>
-        </div>
-    </div>
 
-    <p id="demo"></p>
+  <div id="ny-banner">Happy New Year!</div>
+  <div id="candles-layer"></div>
 
-    <script>
-        document.getElementById("hello_image").addEventListener("click", function() {
-            document.getElementById("demo").innerHTML = "Happy New Year!";
-        });
-    </script>
+  <button id="owl-btn" type="button" title="Нажми на сову" onclick="showProphecy()">
+    <img src="images/owl.png" alt="Сова" onerror="this.outerHTML='<span style=&quot;font-size:64px&quot;>🦉</span>'">
+  </button>
+
+  <div id="prophecy-box"></div>
+
+  <div class="trio">
+    <button class="char-btn" type="button" title="Рон" onclick="onRonClick()">
+      <img src="images/ron.png" alt="Рон" onerror="this.outerHTML='<span style=&quot;font-size:96px&quot;>🧣</span>'">
+    </button>
+
+    <button class="char-btn" type="button" title="Гермиона" onclick="onHermioneClick()">
+      <img src="images/hermione.png" alt="Гермиона" onerror="this.outerHTML='<span style=&quot;font-size:96px&quot;>📚</span>'">
+    </button>
+
+    <button class="char-btn" type="button" title="Гарри" onclick="onHarryClick()">
+      <img src="images/harry.png" alt="Гарри" onerror="this.outerHTML='<span style=&quot;font-size:96px&quot;>⚡</span>'">
+    </button>
+  </div>
+
+<script>
+  // 1. Рон: надпись Happy New Year + парящие свечи
+  let candlesActive = false;
+  let candlesCreated = false;
+
+  function onRonClick() {
+    const banner = document.getElementById("ny-banner");
+    const candlesLayer = document.getElementById("candles-layer");
+
+    if (!candlesCreated) {
+      const candleCount = 65;
+      for (let i = 0; i < candleCount; i++) {
+        const candle = document.createElement("div");
+        candle.className = "floating-candle";
+        const scale = 0.6 + Math.random() * 0.75;
+        candle.style.left = (2 + Math.random() * 96) + "vw";
+        candle.style.top = (4 + Math.random() * 58) + "vh";
+        candle.style.height = Math.round(30 * scale) + "px";
+        candle.style.width = Math.round(8 * scale) + "px";
+        candle.style.animationDuration = (2.1 + Math.random() * 2.4) + "s";
+        candle.style.animationDelay = (-Math.random() * 3.5) + "s";
+        candlesLayer.appendChild(candle);
+      }
+      candlesCreated = true;
+    }
+
+    candlesActive = !candlesActive;
+    banner.classList.toggle("show", candlesActive);
+    candlesLayer.classList.toggle("show", candlesActive);
+  }
+
+  // 2. Гермиона: музыка
+  let bgAudio = null;
+  function onHermioneClick() {
+    if (!bgAudio) {
+      bgAudio = new Audio("images/song.mp3");
+      bgAudio.loop = true;
+    }
+    if (bgAudio.paused) {
+      bgAudio.play().catch(() => {});
+    } else {
+      bgAudio.pause();
+    }
+  }
+
+  // 3. Гарри: полёт совы туда-обратно
+  const owlBtn = document.getElementById("owl-btn");
+  let owlFlying = false;
+  let owlFrame = null;
+  let owlX = -180;
+  let owlDirection = 1; // 1 = направо, -1 = налево
+
+  function onHarryClick() {
+    owlFlying = true;
+    owlX = -180;
+    owlDirection = 1;
+    owlBtn.style.transform = "scaleX(1)";
+    owlBtn.classList.add("active");
+    if (owlFrame) cancelAnimationFrame(owlFrame);
+
+    function stepOwl() {
+      if (!owlFlying) return;
+      
+      const owlWidth = 145;
+      const speed = 3.2;
+      owlX += speed * owlDirection;
+
+      // Плавное качание по вертикали
+      const owlY = window.innerHeight * 0.22 + Math.sin(owlX * 0.012) * 38;
+      owlBtn.style.left = owlX + "px";
+      owlBtn.style.top = owlY + "px";
+
+      // Разворот у правого края
+      if (owlDirection === 1 && owlX > window.innerWidth + owlWidth) {
+        owlDirection = -1;
+        owlBtn.style.transform = "scaleX(-1)"; // Зеркалим изображение
+      } 
+      // Разворот у левого края
+      else if (owlDirection === -1 && owlX < -owlWidth) {
+        owlDirection = 1;
+        owlBtn.style.transform = "scaleX(1)"; // Возвращаем обычный вид
+      }
+
+      owlFrame = requestAnimationFrame(stepOwl);
+    }
+    stepOwl();
+  }
+
+  // 4. Сова: новогоднее предсказание
+  const prophecies = [
+    "В новом году тебя ждёт неожиданное открытие — как проход на платформу 9¾!",
+    "Сложные задачи сдадутся с первого раза, если не забывать про перерывы на чай!",
+    "Рядом окажутся люди, с которыми любое путешествие в метель превращается в праздник!",
+    "Маленький уютный план, отложенный на потом, наконец сбудется этой зимой!",
+    "Флакон «Феликс Фелицис» уже в пути — главное вовремя заметить знак!"
+  ];
+
+  function showProphecy() {
+    const box = document.getElementById("prophecy-box");
+    const text = prophecies[Math.floor(Math.random() * prophecies.length)];
+    box.innerHTML = `<strong>🦉 Новогоднее предсказание:</strong><br>${text}`;
+    box.classList.add("open");
+  }
+</script>
+
 </body>
 </html>
